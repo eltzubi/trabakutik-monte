@@ -1,0 +1,3 @@
+[submodule "vendor/trabakutik-navegacion"]
+	path = vendor/trabakutik-navegacion
+	url = https://github.com/eltzubi/trabakutik-navegacion
