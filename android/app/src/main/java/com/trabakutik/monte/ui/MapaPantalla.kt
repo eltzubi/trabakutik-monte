@@ -53,7 +53,6 @@ fun MapaPantalla(
         factory = {
             vistaDeMapa.getMapAsync { mapa ->
                 mapa.setStyle(EstiloMapa.construye(Style.Builder())) { estilo ->
-                    EstiloMapa.activaTerreno(estilo)
                     if (trazaDeEjemplo.isNotEmpty()) {
                         CapaGpx.dibuja(estilo, trazaDeEjemplo)
                         val primero = trazaDeEjemplo.first()

@@ -3,15 +3,14 @@ package com.trabakutik.monte.mapa
 import com.trabakutik.monte.BuildConfig
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.RasterLayer
-import org.maplibre.android.style.sources.RasterDemSource
 import org.maplibre.android.style.sources.RasterSource
 import org.maplibre.android.style.sources.TileSet
 
 // Fase 4: estilo topográfico vectorial de MapTiler (curvas de nivel reales,
-// relieve con sombreado, y terreno 3D de verdad vía terrain-RGB) cuando hay
-// clave de API — la de OpenTopoMap (Fase 1) queda como respaldo automático
-// si no hay clave puesta (p.ej. en un build local sin el secreto de CI), sin
-// que el build ni la app rompan por su ausencia.
+// relieve con sombreado) cuando hay clave de API — la de OpenTopoMap (Fase 1)
+// queda como respaldo automático si no hay clave puesta (p.ej. en un build
+// local sin el secreto de CI), sin que el build ni la app rompan por su
+// ausencia.
 //
 // Por qué hacía falta cambiar esto y no quedarse con OpenTopoMap para
 // siempre: sus condiciones de uso NO permiten guardar sus teselas para
@@ -19,8 +18,15 @@ import org.maplibre.android.style.sources.TileSet
 // probó justo esto y lo quitó por esa razón). Un navegador de monte que no
 // se puede guardar offline no cumple su propio objetivo. MapTiler, con
 // clave de API, sí permite ese uso.
+//
+// PENDIENTE: el relieve 3D de verdad (terreno exagerado, no solo la
+// inclinación de cámara) necesitaba `Style.setTerrain(Terrain(...))`, y esa
+// API no existe en org.maplibre.gl:android-sdk:11.5.2 (falló en CI:
+// "Unresolved reference: setTerrain/Terrain") — ni confirmado en qué
+// versión del SDK aparece, si es que ya existe en Android (en MapLibre GL
+// JS sí). Por ahora la vista "3D" sigue siendo solo la inclinación de
+// cámara (ver MapaPantalla.kt), igual que en la Fase 1.
 object EstiloMapa {
-    private const val ID_FUENTE_DEM = "maptiler-terreno"
     private const val ID_FUENTE_OPENTOPO = "opentopomap"
     private const val ID_CAPA_OPENTOPO = "opentopomap-capa"
     private const val ESTILO_BASE_JSON = """{"version":8,"sources":{},"layers":[]}"""
@@ -31,32 +37,9 @@ object EstiloMapa {
         return if (tieneClaveMapTiler()) conMapTiler(builder) else conOpenTopoMap(builder)
     }
 
-    // Activa el relieve 3D de verdad (exagerado x1.5) sobre la fuente DEM ya
-    // añadida — solo tiene sentido con MapTiler (OpenTopoMap no trae datos
-    // de elevación). Se llama aparte, una vez el estilo ya está puesto.
-    fun activaTerreno(estilo: Style) {
-        if (!tieneClaveMapTiler()) return
-        estilo.setTerrain(org.maplibre.android.style.sources.Terrain(ID_FUENTE_DEM, 1.5f))
-    }
-
     private fun conMapTiler(builder: Style.Builder): Style.Builder {
         val clave = BuildConfig.MAPTILER_KEY
-        return builder
-            .fromUri("https://api.maptiler.com/maps/outdoor-v2/style.json?key=$clave")
-            .withSource(
-                RasterDemSource(
-                    ID_FUENTE_DEM,
-                    TileSet(
-                        "2.1.0",
-                        "https://api.maptiler.com/tiles/terrain-rgb-v2/{z}/{x}/{y}.webp?key=$clave",
-                    ).apply {
-                        minZoom = 0f
-                        maxZoom = 14f
-                        attribution = "© MapTiler © OpenStreetMap contributors"
-                    },
-                    256,
-                ),
-            )
+        return builder.fromUri("https://api.maptiler.com/maps/outdoor-v2/style.json?key=$clave")
     }
 
     private fun conOpenTopoMap(builder: Style.Builder): Style.Builder {
