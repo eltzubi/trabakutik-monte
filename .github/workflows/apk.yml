@@ -29,6 +29,8 @@ jobs:
         run: chmod +x gradlew
 
       - name: Compila el APK de depuración
+        env:
+          MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
         run: ./gradlew :app:assembleDebug --console=plain
 
       - name: Sube el APK como artefacto descargable

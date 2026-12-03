@@ -17,6 +17,12 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1-fase1"
+
+        // Clave de MapTiler (Fase 4: estilo topo vectorial + terreno 3D real).
+        // Viene de un secreto de GitHub Actions (MAPTILER_KEY), nunca del
+        // propio código — si no está puesta, queda vacía y EstiloMapa.kt cae
+        // automáticamente a OpenTopoMap, sin que el build falle por su ausencia.
+        buildConfigField("String", "MAPTILER_KEY", "\"${System.getenv("MAPTILER_KEY") ?: ""}\"")
     }
 
     compileOptions {
@@ -30,6 +36,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     composeOptions {
